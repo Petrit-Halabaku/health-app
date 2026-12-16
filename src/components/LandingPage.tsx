@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { ArrowRight, ArrowDown, Activity, PieChart, LineChart } from 'lucide-react';
 import { useGsap, gsap, countUp, EASE } from '../design/motion';
+import { AVAILABLE_YEARS, CAUSES_OF_DEATH, PERIOD } from '../config/cdcConfig';
 
 // Three.js streams in after the hero paints; the intro fades it in regardless.
 const Globe = lazy(() => import('./Globe').then((m) => ({ default: m.Globe })));
@@ -10,9 +11,9 @@ interface LandingPageProps {
 }
 
 const STATS = [
-  { value: 10, suffix: '', label: 'Years of records', sub: '2014 — 2023' },
-  { value: 18, suffix: '', label: 'Causes of death', sub: 'tracked & compared' },
-  { value: 5000, suffix: '+', label: 'Monthly records', sub: 'per query' },
+  { value: AVAILABLE_YEARS.length, suffix: '', label: 'Years of monthly data', sub: PERIOD },
+  { value: CAUSES_OF_DEATH.length, suffix: '', label: 'Cause categories', sub: 'available to compare' },
+  { value: AVAILABLE_YEARS.length * 12, suffix: '', label: 'Calendar months', sub: 'in the CDC series' },
   { value: 3, suffix: '', label: 'Authoritative sources', sub: 'CDC · WHO · Eurostat' },
 ];
 

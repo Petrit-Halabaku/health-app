@@ -6,6 +6,7 @@ import { ErrorMessage } from './components/ErrorMessage';
 import { NavBar } from './components/NavBar';
 import { LandingPage } from './components/LandingPage';
 import { fetchCDCData } from './services/cdcApi';
+import { PERIOD } from './config/cdcConfig';
 import type { CDCDataPoint } from './types/cdc';
 
 // Chart-bearing views are code-split so Chart.js never loads on the landing page.
@@ -159,7 +160,7 @@ function App() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
               </span>
               <span className="nums font-mono text-xs text-ink-mute">
-                {data.length.toLocaleString()} records · 2014–2023
+                {data.length.toLocaleString()} months · {PERIOD}
               </span>
             </div>
           </div>

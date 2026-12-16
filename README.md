@@ -52,7 +52,8 @@ restrained, precise motion.
 ## Getting started
 
 ```bash
-npm install
+npm ci
+npm test         # check dashboard calculations on the Node 22 version in .nvmrc
 npm run dev      # start the dev server
 npm run build    # production build
 npm run preview  # preview the production build
@@ -70,10 +71,18 @@ Charts are drawn directly from open public records:
 | **WHO** | Global health context |
 | **Eurostat** | European life tables |
 
-The CDC dataset reports **death counts**, not rates — it has no population field. Vitalis
-plots those real counts with honest labels (e.g. "Annual deaths by cause"), and unfiltered
-views default to the *All Causes* series so totals stay truthful (~16.6 M deaths across
-2014–2019, ~230 K per month).
+The [CDC monthly series](https://data.cdc.gov/d/bxq8-mugm) covers January 2014 through
+December 2019. Each of the 72 records represents a calendar month in the United States.
+The dashboard uses death counts and keeps reported zeros distinct from missing observations.
+
+- **Summary.** Add disjoint causes within each year and month, then calculate the average
+  and peak across months with complete data. A parent category already includes its
+  subcategories. If selected groups [partially overlap](https://www.cdc.gov/nchs/hus/sources-definitions/cause-of-death.htm),
+  the charts remain available and the summary explains why a combined total is unavailable.
+- **Trends.** Annual totals require all 12 months. Seasonal averages compare the same
+  calendar month across reporting years, independently of the viewer’s time zone.
+- **Leading causes.** This chart always describes the national population. The remaining
+  slice equals the published all-cause count minus the seven leading disjoint groups.
 
 ## Accessibility & performance
 

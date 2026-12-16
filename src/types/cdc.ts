@@ -1,10 +1,10 @@
+export type CDCRawData = Record<string, unknown>;
+
+// One national observation per calendar month. Absent causes have no reported count.
 export interface CDCDataPoint {
   year: string;
-  month: string;
-  cause_name: string;
-  deaths: string;
-  population: string;
-  crude_rate: string;
+  month: number;
+  counts: Partial<Record<string, number>>;
 }
 
 export interface CDCDemographicData {

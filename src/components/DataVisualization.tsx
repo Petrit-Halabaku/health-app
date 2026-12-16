@@ -15,7 +15,8 @@ import { Line, Bar } from 'react-chartjs-2';
 import { DashboardCard } from './DashboardCard';
 import { Activity, BarChart3, LineChart } from 'lucide-react';
 import type { CDCDataPoint } from '../types/cdc';
-import { AVAILABLE_YEARS } from '../config/cdcConfig';
+import { AVAILABLE_YEARS, PERIOD } from '../config/cdcConfig';
+import { annualTotals, comparisonCauses } from '../utils/mortality';
 import { colorForKey, withAlpha } from '../design/tokens';
 import { applyChartTheme } from '../design/chartTheme';
 
@@ -45,34 +46,14 @@ export const DataVisualization: React.FC<DataVisualizationProps> = ({
   chartType,
   onChartTypeChange,
 }) => {
-  const years = AVAILABLE_YEARS.slice(0, 6); // 2014 to 2019
-
-  const filteredData = React.useMemo(() => {
-    return data.filter((item) => {
-      const yearMatch = years.includes(item.year);
-      const causeMatch = selectedCauses.length === 0 || selectedCauses.includes(item.cause_name);
-      return yearMatch && causeMatch;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, selectedCauses]);
-
   const chartData = React.useMemo(() => {
-    const datasets = selectedCauses.length > 0 ? selectedCauses : ['All Causes'];
-
     return {
-      labels: years,
-      datasets: datasets.filter(Boolean).map((cause) => {
-        const color = colorForKey(cause as string);
-        const causeData = filteredData.filter((item) => item.cause_name === cause);
-
+      labels: AVAILABLE_YEARS,
+      datasets: comparisonCauses(selectedCauses).map((cause) => {
+        const color = colorForKey(cause);
         return {
           label: cause,
-          // Annual deaths = sum of the monthly counts for that year.
-          data: years.map((year) =>
-            causeData
-              .filter((item) => item.year === year)
-              .reduce((sum, item) => sum + (parseInt(item.deaths) || 0), 0),
-          ),
+          data: annualTotals(data, cause),
           borderColor: color,
           backgroundColor: chartType === 'bar' ? withAlpha(color, 0.82) : withAlpha(color, 0.08),
           borderWidth: 2,
@@ -88,8 +69,7 @@ export const DataVisualization: React.FC<DataVisualizationProps> = ({
         };
       }),
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredData, selectedCauses, chartType]);
+  }, [data, selectedCauses, chartType]);
 
   const options = {
     responsive: true,
@@ -139,11 +119,11 @@ export const DataVisualization: React.FC<DataVisualizationProps> = ({
   return (
     <DashboardCard
       kicker={selectedCauses.length ? `${selectedCauses.length} selected` : 'All causes'}
-      title="Annual deaths by cause · 2014–2019"
+      title={`Annual deaths by cause · ${PERIOD}`}
       action={toggle}
     >
       <div className="h-[460px]">
-        {chartData.datasets.length > 0 ? (
+        {chartData.datasets.some(series => series.data.some(value => value !== null)) ? (
           chartType === 'line' ? (
             <Line options={options} data={chartData} />
           ) : (
@@ -152,7 +132,7 @@ export const DataVisualization: React.FC<DataVisualizationProps> = ({
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-ink-faint">
             <Activity className="h-7 w-7" strokeWidth={1.5} />
-            <p className="text-sm">No data available for the selected filters</p>
+            <p className="text-sm">No complete years available for the selected filters</p>
           </div>
         )}
       </div>
