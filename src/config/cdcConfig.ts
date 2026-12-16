@@ -1,25 +1,4 @@
-export const CAUSES_OF_DEATH = [
-  'All Causes',
-  'Natural Causes',
-  'Septicemia',
-  'Malignant Neoplasms',
-  'Diabetes Mellitus',
-  "Alzheimer's Disease",
-  'Influenza and Pneumonia',
-  'Chronic Lower Respiratory',
-  'Other Respiratory Diseases',
-  'Nephritis',
-  'Abnormal Symptoms and Signs',
-  'Heart Diseases',
-  'Cerebrovascular Diseases',
-  'Accidents (Unintentional)',
-  'Motor Vehicle Accidents',
-  'Intentional Self-harm (Suicide)',
-  'Assault (Homicide)',
-  'Drug Overdose'
-];
-
-export const API_CAUSE_MAPPING: Record<string, string> = {
+export const API_CAUSE_MAPPING = {
   'all_cause': 'All Causes',
   'natural_cause': 'Natural Causes',
   'septicemia': 'Septicemia',
@@ -40,7 +19,8 @@ export const API_CAUSE_MAPPING: Record<string, string> = {
   'drug_overdose': 'Drug Overdose'
 };
 
-export const AVAILABLE_YEARS = [
-  '2014', '2015', '2016', '2017', '2018', 
-  '2019', '2020', '2021', '2022', '2023'
-];
+export const CAUSES_OF_DEATH = Object.values(API_CAUSE_MAPPING);
+
+// CDC bxq8-mugm contains monthly counts for these six years.
+export const AVAILABLE_YEARS = ['2014', '2015', '2016', '2017', '2018', '2019'];
+export const PERIOD = `${AVAILABLE_YEARS[0]}–${AVAILABLE_YEARS[AVAILABLE_YEARS.length - 1]}`;

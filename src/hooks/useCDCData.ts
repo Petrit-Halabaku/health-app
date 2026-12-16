@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { fetchCDCData, CDCMortalityData, getAllJurisdictions } from '../services/cdcApi';
+import { fetchCDCData } from '../services/cdcApi';
+import type { CDCDataPoint } from '../types/cdc';
 
 export const useCDCData = () => {
-  const [data, setData] = useState<CDCMortalityData[]>([]);
+  const [data, setData] = useState<CDCDataPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -12,7 +13,7 @@ export const useCDCData = () => {
         const result = await fetchCDCData();
         setData(result);
         setLoading(false);
-      } catch (err) {
+      } catch {
         setError('Failed to load mortality data');
         setLoading(false);
       }
@@ -21,10 +22,10 @@ export const useCDCData = () => {
     fetchData();
   }, []);
 
-  // Get all available jurisdictions (US states + European countries)
-  const states = getAllJurisdictions();
+  // This dataset is a national series without state-level breakdowns.
+  const states: string[] = [];
   const years = [...new Set(data.map(item => item.year))].sort();
-  const causes = [...new Set(data.map(item => item.cause_name))].sort();
+  const causes = [...new Set(data.flatMap(item => Object.keys(item.counts)))].sort();
 
   return {
     data,

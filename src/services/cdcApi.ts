@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { CDC_API_URL } from '../config/constants';
-import { API_CAUSE_MAPPING } from '../config/cdcConfig';
+import { CAUSES_OF_DEATH } from '../config/cdcConfig';
 import { processCDCData } from '../utils/cdcDataProcessor';
 import type { CDCDataPoint, CDCRawData } from '../types/cdc';
 
@@ -34,10 +34,11 @@ export const filterData = (
   selectedYear: string,
   selectedCause: string,
 ): CDCDataPoint[] => {
-  return data.filter(item => {
-    const yearMatch = !selectedYear || item.year === selectedYear;
-    const causeMatch = !selectedCause || item.cause_name === selectedCause;
-    return yearMatch && causeMatch;
+  const years = data.filter(row => !selectedYear || row.year === selectedYear);
+  if (!selectedCause) return years;
+  return years.flatMap(row => {
+    const count = row.counts[selectedCause];
+    return count === undefined ? [] : [{ ...row, counts: { [selectedCause]: count } }];
   });
 };
 
@@ -46,6 +47,4 @@ export const getAllYears = (data: CDCDataPoint[]): string[] => {
   return years.sort((a, b) => b.localeCompare(a));
 };
 
-export const getAllCauses = (): string[] => {
-  return Object.values(API_CAUSE_MAPPING);
-};
+export const getAllCauses = (): string[] => [...CAUSES_OF_DEATH];
